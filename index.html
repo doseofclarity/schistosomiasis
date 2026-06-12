@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Schistosomiasis – Comprehensive PHN Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .group:hover .group-hover\:rotate-y-180 { transform: rotateY(180deg); }
+
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #0ea5e9; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { schisto: { light: '#d1fae5', DEFAULT: '#10b981', dark: '#047857' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header with burger on LEFT -->
+    <div class="md:hidden bg-schisto-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-fish mr-2 text-schisto-light"></i> Schistosomiasis
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-schisto-dark to-schisto text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-fish text-schisto-light mr-2"></i> Schistosomiasis</h1>
+            <p class="text-sm text-emerald-100 mt-1 font-medium">Communicable Disease · PHN Review</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-schisto-light text-schisto-dark border-r-4 border-schisto-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden text-slate-400"></i> Home / Start</button></li>
+                <li><button onclick="showSection('overview')" id="btn-overview" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-biohazard w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Epidemiology & Overview</button></li>
+                <li><button onclick="showSection('clinical')" id="btn-clinical" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-stethoscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Clinical Features & Diagnosis</button></li>
+                <li><button onclick="showSection('transmission')" id="btn-transmission" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-hand-holding-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Transmission & Life Cycle</button></li>
+                <li><button onclick="showSection('prevention')" id="btn-prevention" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-syringe w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Prevention & Control</button></li>
+                <li><button onclick="showSection('treatment')" id="btn-treatment" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-capsules w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Treatment & Complications</button></li>
+                <li><button onclick="showSection('phn')" id="btn-phn" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> PHN Role & Nursing Care</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 text-schisto nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonic Appendix</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <!-- Active Recall button -->
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-schisto mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-schisto"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-schisto-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-water text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-schisto-light mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-fish text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-200 mb-2 uppercase tracking-widest">Communicable Disease Review</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Schistosomiasis<br>(Bilharziasis)</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">"Snail‑borne parasitic disease – a major public health & socio‑economic problem in endemic areas."</p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Lecture <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1: Epidemiology & Overview -->
+            <section id="overview" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-schisto pb-3"><i class="fa-solid fa-biohazard text-schisto mr-4"></i> Epidemiology & Overview</h2>
+                    <div class="bg-emerald-50 border-l-4 border-schisto p-4 mb-6 rounded-r shadow-sm">
+                        <p><strong class="text-schisto-dark">Schistosomiasis</strong> – chronic parasitic disease caused by blood flukes (trematodes) of the genus <span class="reveal-text font-bold">Schistosoma</span>. In the Philippines: <em>Schistosoma japonicum</em>.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-lg mb-3"><i class="fa-solid fa-chart-line text-schisto mr-2"></i> Public Health Significance (Philippines)</h3>
+                            <ul class="list-disc pl-5 space-y-2 text-sm">
+                                <li>Endemic in <span class="reveal-text">10 regions, 24 provinces, 183 municipalities, 1,212 barangays</span>.</li>
+                                <li>Estimated exposed population: <span class="reveal-text">6.7 million</span>.</li>
+                                <li>High prevalence: <span class="reveal-text">Region 5 (Bicol), Region 8 (Samar & Leyte), Region 11 (Davao)</span>.</li>
+                                <li>Affects mainly <span class="reveal-text">farmers and their families</span> – causes manpower loss and reduced agricultural productivity.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-lg mb-3"><i class="fa-solid fa-virus mr-2 text-schisto"></i> Agent & Reservoir</h3>
+                            <p><strong>Etiologic agent:</strong> <em>Schistosoma japonicum</em> (Philippines), also <em>S. mansoni, S. haematobium</em> elsewhere.</p>
+                            <p><strong>Reservoir hosts:</strong> <span class="reveal-text">Humans, carabaos, cows, pigs, dogs, cats, rats</span> – wide animal reservoir makes control difficult.</p>
+                            <p><strong>Intermediate host:</strong> <span class="reveal-text">Oncomelania quadrasi</span> (tiny snail).</p>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('overview')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-schisto"></i> Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Clinical Features & Diagnosis -->
+            <section id="clinical" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-schisto pb-3"><i class="fa-solid fa-stethoscope text-schisto mr-4"></i> Clinical Features & Diagnosis</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-red-50 p-5 rounded-xl border border-red-200">
+                            <h3 class="font-bold text-lg text-red-800 mb-2">Signs & Symptoms</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li><strong>Acute (Katayama syndrome):</strong> fever, chills, cough, abdominal pain, diarrhea, hepatosplenomegaly, eosinophilia (2-6 weeks after exposure).</li>
+                                <li><strong>Chronic intestinal:</strong> bloody diarrhea, abdominal pain, hepatomegaly, splenomegaly.</li>
+                                <li><strong>Chronic hepatosplenic:</strong> <span class="reveal-text">portal hypertension, ascites, esophageal varices (liver cirrhosis-like)</span>.</li>
+                                <li>General: weakness, anemia, malnutrition, stunted growth in children.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-blue-50 p-5 rounded-xl border border-blue-200">
+                            <h3 class="font-bold text-lg">Diagnosis</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li><strong>Kato‑Katz technique</strong> – stool examination for eggs (gold standard in field).</li>
+                                <li>Rectal biopsy (for chronic cases with low egg output).</li>
+                                <li>Serology (ELISA) – detects antibodies but cannot distinguish active vs past.</li>
+                                <li>PCR (research).</li>
+                                <li>Abdominal ultrasound (hepatic fibrosis).</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('clinical')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-schisto"></i> Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Transmission & Life Cycle -->
+            <section id="transmission" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-schisto pb-3"><i class="fa-solid fa-hand-holding-medical text-schisto mr-4"></i> Transmission & Life Cycle</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-red-50 p-5 rounded-xl border border-red-200">
+                            <h3 class="font-bold text-lg text-red-800 mb-2"><i class="fa-solid fa-people-arrows"></i> Mode of Transmission</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li>Contact with <span class="reveal-text">contaminated fresh water</span> containing infective cercariae.</li>
+                                <li><span class="reveal-text">Cercariae penetrate intact skin</span> during wading, bathing, washing, or farming.</li>
+                                <li>Water becomes contaminated by <span class="reveal-text">feces or urine</span> containing eggs from infected humans or animals.</li>
+                                <li>Not transmitted person‑to‑person.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-50 p-5 rounded-xl border border-amber-200">
+                            <h3 class="font-bold text-lg">Life Cycle (S. japonicum)</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li>Eggs in feces → hatch in water → miracidium → infects snail (Oncomelania) → multiplies → cercariae released → penetrates human skin → migrates to blood vessels → matures into adult worms → produces eggs.</li>
+                                <li>Adult worms live in <span class="reveal-text">mesenteric veins</span> (S. japonicum in intestines/liver).</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('transmission')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-schisto"></i> Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Prevention & Control -->
+            <section id="prevention" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-schisto pb-3"><i class="fa-solid fa-syringe text-schisto mr-4"></i> Prevention & Control</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-green-50 p-5 rounded-xl border border-green-200">
+                            <h3 class="font-bold text-lg"><i class="fa-solid fa-shield-heart"></i> Environmental & Personal Measures</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li><strong>Safe water supply</strong> – avoid contact with potentially contaminated water.</li>
+                                <li>Use of <span class="reveal-text">rubber boots, gloves</span> for farmers and field workers.</li>
+                                <li><strong>Snail control:</strong> molluscicides (niclosamide), environmental modification (drainage, removal of vegetation).</li>
+                                <li>Proper sanitation: sanitary disposal of feces (prevent contamination of water).</li>
+                                <li>Health education: avoid swimming/bathing in irrigation canals.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-blue-50 p-5 rounded-xl border border-blue-200">
+                            <h3 class="font-bold text-lg">Mass Drug Administration (MDA)</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li>Target: <span class="reveal-text">school‑age children and high‑risk adults</span> in endemic areas.</li>
+                                <li>Drug: <span class="reveal-text">Praziquantel</span> (40 mg/kg single dose).</li>
+                                <li>Treatment of animal reservoirs (carabaos, cattle) with praziquantel.</li>
+                                <li>Integrated approach: MDA + snail control + sanitation + health education.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('prevention')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-schisto"></i> Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- SECTION 5: Treatment & Complications -->
+            <section id="treatment" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-schisto pb-3"><i class="fa-solid fa-capsules text-schisto mr-4"></i> Treatment & Complications</h2>
+                    <div class="bg-amber-50 p-5 rounded-xl border border-amber-200 mb-6">
+                        <h3 class="font-bold text-lg">Drug of Choice: Praziquantel</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-sm">
+                            <li>Dose: <span class="reveal-text">40 mg/kg body weight single oral dose</span> for S. japonicum, S. mansoni, S. haematobium.</li>
+                            <li>High cure rate, well tolerated.</li>
+                            <li>Repeat after 4-6 weeks if needed.</li>
+                            <li>Alternative: Oxamniquine (only for S. mansoni).</li>
+                        </ul>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <h3 class="font-bold">Complications (Chronic)</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li>Portal hypertension → esophageal varices → hematemesis</li>
+                                <li>Ascites, hepatosplenomegaly</li>
+                                <li>Liver cirrhosis (Symmers' pipe‑stem fibrosis)</li>
+                                <li>Growth retardation, anemia</li>
+                                <li>Colonic polyposis, chronic dysentery</li>
+                                <li>Cor pulmonale (in S. mansoni/hepatosplenic disease)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-schisto-light p-4 rounded-xl">
+                            <h3 class="font-bold">Prognosis</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li>Early treatment → excellent prognosis, prevents chronic sequelae.</li>
+                                <li>Chronic hepatosplenic disease → irreversible liver damage.</li>
+                                <li>MDA programs reduce morbidity significantly.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('treatment')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-schisto"></i> Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- SECTION 6: PHN Role & Nursing Care -->
+            <section id="phn" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-schisto pb-3"><i class="fa-solid fa-user-nurse text-schisto mr-4"></i> PHN Role & Nursing Care</h2>
+                    <ul class="list-disc pl-5 space-y-3 text-slate-700">
+                        <li><strong>Case finding:</strong> Participate in annual stool examination campaigns (Kato‑Katz).</li>
+                        <li><strong>Treatment support:</strong> Supervise MDA with praziquantel in schools/communities.</li>
+                        <li><strong>Health education:</strong> Teach community to avoid contact with snail‑infested water; use protective footwear.</li>
+                        <li><strong>Environmental sanitation:</strong> Promote proper disposal of feces (sanitary toilets).</li>
+                        <li><strong>Snail control:</strong> Coordinate with agriculture/engineering for drainage, mollusciciding, and biological control (snail predators).</li>
+                        <li><strong>Referral:</strong> Patients with advanced complications (variceal bleeding, ascites) refer to hospital.</li>
+                        <li><strong>Monitoring:</strong> Ensure compliance with MDA, report coverage rates.</li>
+                        <li><strong>Animal reservoir management:</strong> Advocate for treatment of carabaos/cattle in endemic areas.</li>
+                    </ul>
+                    <div class="bg-indigo-50 mt-6 p-4 rounded-xl border border-indigo-200">
+                        <p class="font-bold"><i class="fa-regular fa-hospital"></i> Related DOH Programs:</p>
+                        <p>Schistosomiasis Control Program · Integrated Helminth Control Program · School‑Based Deworming</p>
+                    </div>
+                    <button onclick="openQuiz('phn')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-schisto"></i> Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- SECTION 7: Mnemonic Appendix -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-schisto pb-3"><i class="fa-solid fa-brain text-schisto mr-4"></i> Mnemonic Appendix</h2>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                        <table class="w-full text-left text-sm md:text-base">
+                            <thead class="bg-slate-800 text-white"><tr><th class="p-3">Topic</th><th class="p-3">Mnemonic</th><th class="p-3">Meaning</th></tr></thead>
+                            <tbody class="divide-y bg-white">
+                                <tr><td class="p-3 font-semibold">Snail intermediate host (Philippines)</td><td class="font-black text-schisto">Oncomelania quadrasi</td><td class="reveal-text">Tiny snail found in rice paddies, streams, irrigation canals</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-semibold">Acute syndrome</td><td class="font-black text-schisto">Katayama fever</td><td class="reveal-text">Fever, eosinophilia, hepatosplenomegaly (2‑6 weeks post‑exposure)</td></tr>
+                                <tr><td class="p-3 font-semibold">Chronic hepatic pathology</td><td class="font-black text-schisto">Symmers' pipe‑stem fibrosis</td><td class="reveal-text">Periportal fibrosis leading to portal hypertension</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-semibold">Drug of choice</td><td class="font-black text-schisto">Praziquantel 40 mg/kg single dose</td><td class="reveal-text">Effective against all Schistosoma species</td></tr>
+                                <tr><td class="p-3 font-semibold">Endemic provinces (PH)</td><td class="font-black text-schisto">5-8-11</td><td class="reveal-text">Highest prevalence in Regions 5 (Bicol), 8 (Samar/Leyte), 11 (Davao)</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-semibold">Control pillars</td><td class="font-black text-schisto">M.A.S.S.</td><td class="reveal-text">MDA, Access to safe water, Snail control, Sanitation</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openQuiz('final_quiz')" class="mt-8 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl shadow-md hover:bg-amber-400 transition-colors text-lg"><i class="fa-solid fa-graduation-cap mr-3"></i> Take Final 50‑Item Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL QUIZ SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-400 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final Comprehensive Exam</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">You have completed all modules. Test your mastery of Schistosomiasis – 50 items, need 75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b border-slate-200 pb-4">Score at least <span class="font-bold text-schisto">75%</span> to unlock next section.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-schisto text-white font-bold py-4 rounded-xl hover:bg-schisto-dark transition-colors shadow-lg text-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100 border border-slate-200"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // Define quizzes with full questions and answers
+        const quizzes = {
+            overview: { next: 'clinical', questions: [
+                { q: "What is the etiologic agent of schistosomiasis in the Philippines?", options: ["Schistosoma mansoni", "Schistosoma japonicum", "Schistosoma haematobium", "Schistosoma mekongi"], ans: 1 },
+                { q: "Which snail is the intermediate host in the Philippines?", options: ["Biomphalaria", "Oncomelania quadrasi", "Bulinus", "Lymnaea"], ans: 1 },
+                { q: "How many regions in the Philippines are endemic for schistosomiasis?", options: ["5", "8", "10", "15"], ans: 2 },
+                { q: "The estimated exposed population in endemic areas is about:", options: ["1 million", "3 million", "6.7 million", "10 million"], ans: 2 },
+                { q: "Which region has the highest prevalence?", options: ["NCR", "Region 5 (Bicol)", "Region 1", "Region 12"], ans: 1 },
+                { q: "Schistosomiasis is primarily a disease of:", options: ["Urban dwellers", "Farmers and their families in rural areas", "Fishermen", "Children only"], ans: 1 },
+                { q: "Animal reservoirs of S. japonicum include all EXCEPT:", options: ["Carabaos", "Cattle", "Dogs", "Chickens"], ans: 3 },
+                { q: "The disease is also known as:", options: ["Snail fever", "Bilharziasis", "Both A and B", "River blindness"], ans: 2 },
+                { q: "Eggs of S. japonicum are found in:", options: ["Urine", "Feces", "Sputum", "Blood"], ans: 1 },
+                { q: "The adult worm of S. japonicum resides in:", options: ["Hepatic portal veins", "Urinary bladder veins", "Lung capillaries", "Intestinal lumen"], ans: 0 }
+            ] },
+            clinical: { next: 'transmission', questions: [
+                { q: "Acute schistosomiasis (Katayama syndrome) occurs approximately how many weeks after exposure?", options: ["1-2 days", "2-6 weeks", "3-6 months", "1 year"], ans: 1 },
+                { q: "The most common finding in Katayama syndrome is:", options: ["Hematuria", "Eosinophilia", "Jaundice", "Hypertension"], ans: 1 },
+                { q: "Chronic hepatosplenic schistosomiasis leads to:", options: ["Portal hypertension and varices", "Liver abscess", "Hepatitis B", "Gallstones"], ans: 0 },
+                { q: "The gold standard for field diagnosis is:", options: ["Serology", "Kato‑Katz stool examination", "PCR", "Ultrasound"], ans: 1 },
+                { q: "Which of the following is a symptom of chronic intestinal schistosomiasis?", options: ["Bloody diarrhea", "Constipation", "Melena", "Steatorrhea"], ans: 0 },
+                { q: "Chronic hepatosplenic disease may present with:", options: ["Ascites", "Splenomegaly", "Esophageal varices", "All of the above"], ans: 3 },
+                { q: "In advanced cases, liver pathology is described as:", options: ["Micronodular cirrhosis", "Symmers' pipe‑stem fibrosis", "Fatty liver", "Hepatitis"], ans: 1 },
+                { q: "Eggs of S. japonicum are typically:", options: ["Terminal spine", "Lateral spine", "No spine", "Polar filaments"], ans: 1 },
+                { q: "Katayama syndrome is caused by:", options: ["Adult worms", "Eggs", "Cercariae penetration and migration", "Toxin release"], ans: 2 },
+                { q: "Which laboratory finding is highly suggestive of acute schistosomiasis?", options: ["Neutrophilia", "Eosinophilia", "Thrombocytosis", "Anemia"], ans: 1 }
+            ] },
+            transmission: { next: 'prevention', questions: [
+                { q: "The infective stage that penetrates human skin is:", options: ["Miracidium", "Cercaria", "Sporocyst", "Egg"], ans: 1 },
+                { q: "Humans acquire schistosomiasis through:", options: ["Drinking contaminated water", "Skin contact with water containing cercariae", "Eating undercooked fish", "Inhalation"], ans: 1 },
+                { q: "Water becomes contaminated with Schistosoma eggs via:", options: ["Urine or feces of infected humans/animals", "Dead snails", "Rainwater", "Air"], ans: 0 },
+                { q: "The life cycle stage that develops inside the snail is:", options: ["Cercaria", "Miracidium → sporocyst → cercaria", "Egg", "Adult"], ans: 1 },
+                { q: "Which of the following occupations is at highest risk?", options: ["Rice farmer", "Teacher", "Driver", "Office worker"], ans: 0 },
+                { q: "The cercariae are released from the snail into water during:", options: ["Daytime", "Nighttime", "Both, but peak in daylight", "Cold weather"], ans: 2 },
+                { q: "After skin penetration, the schistosomula migrate to:", options: ["Liver via bloodstream", "Lungs", "Kidneys", "Skin only"], ans: 0 },
+                { q: "Person-to-person transmission of schistosomiasis is:", options: ["Common", "Possible via blood transfusion", "Not possible", "Via sexual contact"], ans: 2 },
+                { q: "The snail intermediate host (Oncomelania) thrives in:", options: ["Fast-flowing rivers", "Rice paddies, irrigation canals, slow-moving water", "Saltwater", "Swamps without vegetation"], ans: 1 },
+                { q: "Which of the following is NOT a mode of transmission?", options: ["Wading in irrigation canals", "Bathing in infested water", "Eating raw snails", "Swimming in contaminated lakes"], ans: 2 }
+            ] },
+            prevention: { next: 'treatment', questions: [
+                { q: "The drug of choice for mass drug administration (MDA) is:", options: ["Albendazole", "Praziquantel", "Ivermectin", "Metronidazole"], ans: 1 },
+                { q: "What is the standard dose of praziquantel for schistosomiasis?", options: ["20 mg/kg single dose", "40 mg/kg single dose", "400 mg daily for 3 days", "10 mg/kg for 7 days"], ans: 1 },
+                { q: "Which of the following is an effective snail control measure?", options: ["Draining and filling of breeding sites", "Use of molluscicides (niclosamide)", "Introduction of snail predators", "All of the above"], ans: 3 },
+                { q: "The main target group for MDA in endemic areas is:", options: ["All adults", "School‑age children and high‑risk adults", "Only pregnant women", "Only elderly"], ans: 1 },
+                { q: "Personal protective measure for farmers includes:", options: ["Wearing rubber boots and gloves", "Taking daily praziquantel", "Vaccination", "Avoiding water entirely"], ans: 0 },
+                { q: "Sanitary disposal of feces prevents:", options: ["Eggs from reaching water sources", "Snail growth", "Adult worm maturation", "Cercaria release"], ans: 0 },
+                { q: "Molluscicides are applied to:", options: ["Kill adult worms in humans", "Kill snails (intermediate host)", "Kill cercariae in water", "Kill eggs in feces"], ans: 1 },
+                { q: "Health education should emphasize:", options: ["Avoid contact with potentially contaminated water", "Boil drinking water only", "Use of insect repellents", "Annual vaccination"], ans: 0 },
+                { q: "Treatment of animal reservoirs (carabaos) is important because:", options: ["Animals are the only reservoir", "They contribute significantly to egg contamination of water", "They spread the disease to humans directly", "None of the above"], ans: 1 },
+                { q: "Which of the following is NOT a control strategy?", options: ["MDA", "Snail control", "Mass vaccination of humans", "Sanitation"], ans: 2 }
+            ] },
+            treatment: { next: 'phn', questions: [
+                { q: "Praziquantel is effective against:", options: ["Adult worms only", "All stages (adults, eggs, cercariae)", "Only acute infections", "Only chronic hepatosplenic disease"], ans: 0 },
+                { q: "What is a possible side effect of praziquantel?", options: ["Abdominal discomfort, nausea, headache", "Severe hepatotoxicity", "Nephrotoxicity", "Cardiac arrhythmia"], ans: 0 },
+                { q: "Chronic hepatosplenic schistosomiasis may present with:", options: ["Hepatomegaly, splenomegaly, ascites", "Jaundice only", "Hepatitis B co‑infection", "Liver cancer"], ans: 0 },
+                { q: "Portal hypertension in chronic schistosomiasis can lead to:", options: ["Esophageal varices and hematemesis", "Hepatic encephalopathy", "Hepatorenal syndrome", "All of the above"], ans: 3 },
+                { q: "Re‑treatment with praziquantel is recommended after:", options: ["1 week", "4-6 weeks", "6 months", "1 year"], ans: 1 },
+                { q: "Which complication is NOT associated with chronic S. japonicum infection?", options: ["Cor pulmonale", "Colonic polyposis", "Hydronephrosis (common in S. haematobium)", "Hepatocellular carcinoma"], ans: 2 },
+                { q: "The main cause of death in advanced hepatosplenic disease is:", options: ["Liver failure", "Bleeding esophageal varices", "Sepsis", "Renal failure"], ans: 1 },
+                { q: "Praziquantel should be taken:", options: ["On an empty stomach", "With meals (to reduce side effects)", "With antacids", "With grapefruit juice"], ans: 1 },
+                { q: "Contraindications to praziquantel include:", options: ["Pregnancy (first trimester caution)", "Liver cirrhosis", "Hypertension", "Diabetes"], ans: 0 },
+                { q: "After successful treatment, eggs disappear from stool in:", options: ["24 hours", "Weeks to months (gradual)", "1 year", "Never"], ans: 1 }
+            ] },
+            phn: { next: 'mnemonics', questions: [
+                { q: "The most important role of the PHN in schistosomiasis control is:", options: ["Performing liver biopsies", "Mass drug administration and health education", "Surgical treatment of varices", "Snail taxonomy"], ans: 1 },
+                { q: "In endemic areas, the PHN should organize:", options: ["Annual stool examination campaigns (Kato‑Katz)", "Mass vaccination", "Liver ultrasound for all", "None"], ans: 0 },
+                { q: "Which of the following is a key health education message?", options: ["Use sanitary toilets", "Avoid contact with snail‑infested water", "Wear protective footwear when working in rice fields", "All of the above"], ans: 3 },
+                { q: "The PHN should report schistosomiasis cases to:", options: ["Local health officer (notifiable disease)", "Only the barangay captain", "No need to report", "Department of Tourism"], ans: 0 },
+                { q: "During MDA, the PHN should ensure:", options: ["Proper dosing (praziquantel 40 mg/kg)", "Supervised ingestion", "Recording of coverage", "All of the above"], ans: 3 },
+                { q: "The PHN should coordinate with which agency for snail control?", options: ["Department of Agriculture", "Department of Public Works", "Local engineering office", "All of the above"], ans: 3 },
+                { q: "Which of the following is NOT a responsibility of the PHN?", options: ["Health education", "Stool collection and preparation", "Prescribing praziquantel (diagnosis and treatment by physician or trained staff under program)", "Contact tracing"], ans: 2 },
+                { q: "To prevent water contamination, the PHN should promote:", options: ["Construction of sanitary toilets", "Open defecation in fields", "Use of irrigation canals as toilets", "None"], ans: 0 },
+                { q: "Schistosomiasis control is integrated with:", options: ["Soil‑transmitted helminth control", "TB control", "HIV program", "Family planning"], ans: 0 },
+                { q: "The PHN should teach farmers to:", options: ["Apply niclosamide to snail habitats (under technical guidance)", "Avoid all water contact", "Use raw snails as fertilizer", "None"], ans: 0 }
+            ] }
+        };
+
+        // Build final quiz (50 items)
+        let finalQ = [];
+        for (let sec of ['overview','clinical','transmission','prevention','treatment','phn']) {
+            finalQ = finalQ.concat(quizzes[sec].questions.slice(0,7));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "What is the drug of choice for schistosomiasis?", options: ["Albendazole", "Praziquantel", "Ivermectin", "Metronidazole"], ans: 1 });
+        quizzes['final_quiz'] = { title: 'Final 50‑Item Exam', next: null, questions: finalQ };
+
+        // UI Functions
+        function unlockFirstSection() { if(!unlockedSections.includes('overview')) { unlockedSections.push('overview'); updateSidebarUI(); } showSection('overview'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Please pass the Active Recall Quiz at the bottom of the previous section to unlock this content."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('bg-schisto-light','text-schisto-dark','border-r-4','border-schisto-dark'); btn.classList.add('text-slate-600'); });
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) { activeBtn.classList.remove('text-slate-600'); activeBtn.classList.add('bg-schisto-light','text-schisto-dark','border-r-4','border-schisto-dark'); }
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+        function updateSidebarUI() {
+            const sections = ['home','overview','clinical','transmission','prevention','treatment','phn','mnemonics','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lockIcon = btn.querySelector('.fa-lock'), mainIcon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lockIcon) lockIcon.classList.add('hidden'); if(mainIcon) mainIcon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lockIcon) lockIcon.classList.remove('hidden'); if(mainIcon) mainIcon.classList.add('hidden'); }
+            });
+        }
+        let currentQuiz = null;
+        function openQuiz(sectionId) {
+            currentQuiz = sectionId;
+            const qd = quizzes[sectionId];
+            if(!qd) { console.error("Quiz not found:", sectionId); return; }
+            document.getElementById('quiz-title').innerText = qd.title;
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            qd.questions.forEach((q, idx) => {
+                let html = `<div class="bg-slate-50 p-4 rounded-xl border mb-4" id="quiz-q-${idx}">
+                    <p class="font-bold mb-3">${idx+1}. ${q.q}</p>
+                    <div class="space-y-2" data-qidx="${idx}">`;
+                q.options.forEach((opt, oi) => {
+                    html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer">
+                        <input type="radio" name="q${idx}" value="${oi}" class="form-radio text-schisto">
+                        <span>${opt}</span>
+                    </label>`;
+                });
+                html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`;
+                container.innerHTML += html;
+            });
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            const userAnswers = [];
+            for(let i=0; i<qd.questions.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const isCorrect = (selected && parseInt(selected.value) === qd.questions[i].ans);
+                if(isCorrect) score++;
+                userAnswers.push({ selected: selected ? parseInt(selected.value) : -1, correct: qd.questions[i].ans, isCorrect });
+                // Show feedback per question
+                const feedbackDiv = document.querySelector(`.feedback-${i}`);
+                if(feedbackDiv) {
+                    feedbackDiv.classList.remove('hidden');
+                    const correctAnswerText = qd.questions[i].options[qd.questions[i].ans];
+                    if(isCorrect) {
+                        feedbackDiv.innerHTML = `<span class="text-green-700"><i class="fa-solid fa-check-circle mr-1"></i> Correct!</span>`;
+                        feedbackDiv.parentElement?.classList.add('quiz-feedback-correct');
+                        feedbackDiv.parentElement?.classList.remove('quiz-feedback-wrong');
+                    } else {
+                        const selectedText = selected ? qd.questions[i].options[parseInt(selected.value)] : "No answer";
+                        feedbackDiv.innerHTML = `<span class="text-red-700"><i class="fa-solid fa-times-circle mr-1"></i> Incorrect. Correct answer: <strong>${correctAnswerText}</strong>. Your answer: ${selectedText}.</span>`;
+                        feedbackDiv.parentElement?.classList.add('quiz-feedback-wrong');
+                        feedbackDiv.parentElement?.classList.remove('quiz-feedback-correct');
+                    }
+                }
+            }
+            const percent = (score/qd.questions.length)*100;
+            const resultDiv = document.getElementById('quiz-result-container');
+            const btn = document.getElementById('quiz-submit-btn');
+            btn.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent >= 75) {
+                if(currentQuiz === 'final_quiz') {
+                    resultDiv.innerHTML = `<div class="text-amber-500 text-6xl mb-4 text-center">🏆</div><h3 class="text-2xl font-black text-center">Excellent!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><p class="mt-2 text-center text-green-700">You mastered Schistosomiasis!</p><button onclick="closeQuiz()" class="mt-4 w-full bg-slate-800 text-white py-2 rounded-lg">Close</button>`;
+                    return;
+                }
+                if(qd.next && !unlockedSections.includes(qd.next)) { unlockedSections.push(qd.next); if(qd.next === 'mnemonics') unlockedSections.push('final_quiz_sec'); updateSidebarUI(); }
+                resultDiv.innerHTML = `<div class="text-green-600 text-5xl mb-4 text-center">✓</div><h3 class="text-2xl font-black text-center">Passed!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg">Unlock Next Section</button>`;
+            } else {
+                resultDiv.innerHTML = `<div class="text-red-500 text-5xl mb-4 text-center">✗</div><h3 class="text-2xl font-black text-center">Failed</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%) – need 75%.</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Try Again</button>`;
+            }
+        }
+        function toggleRecallMode() {
+            const active = !document.body.classList.contains('recall-mode');
+            const toggle = document.getElementById('recall-toggle'), knob = document.getElementById('recall-knob');
+            if(active) { document.body.classList.add('recall-mode'); toggle.classList.add('bg-schisto-dark'); knob.classList.add('translate-x-6'); }
+            else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-schisto-dark'); knob.classList.remove('translate-x-6'); }
+        }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
